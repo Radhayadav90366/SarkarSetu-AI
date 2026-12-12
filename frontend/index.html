@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SarkarSetu-AI | Digital Governance</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>🏛️ SarkarSetu-AI</h1>
+    <p>Digital Governance for Every Citizen</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#grievance">Grievance</a>
+    <a href="#application">Apply</a>
+    <a href="#upload">Upload Documents</a>
+    <a href="#track">Track Status</a>
+</nav>
+
+<main>
+
+    <section id="home">
+        <h2>Welcome to SarkarSetu-AI</h2>
+        <p>Your smart platform for government services and citizen support.</p>
+    </section>
+
+    <section id="grievance">
+        <h2>Register Your Grievance</h2>
+
+        <form id="grievanceForm">
+            <input type="text" id="citizen_name" placeholder="Citizen Name" required>
+
+            <select id="category" required>
+                <option value="">Select Department</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Electricity">Electricity</option>
+                <option value="Roads">Roads</option>
+                <option value="Sanitation">Sanitation</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <textarea id="description" placeholder="Describe your problem" required></textarea>
+
+            <input type="text" id="district" placeholder="District" required>
+
+            <select id="language">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Kannada">Kannada</option>
+            </select>
+
+            <button type="submit">Submit Grievance</button>
+        </form>
+
+        <p id="grievanceMessage"></p>
+    </section>
+
+    <section id="application">
+        <h2>Government Scheme Application</h2>
+
+        <form id="applicationForm">
+            <input type="text" id="farmer_name" placeholder="Farmer Name" required>
+
+            <input type="text" id="app_district" placeholder="District" required>
+
+            <input type="text" id="village" placeholder="Village" required>
+
+            <input type="text" id="scheme_name" placeholder="Scheme Name" required>
+
+            <select id="app_language">
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Kannada">Kannada</option>
+            </select>
+
+            <button type="submit">Submit Application</button>
+        </form>
+
+        <p id="applicationMessage"></p>
+    </section>
+
+    <section id="upload">
+        <h2>Upload Documents</h2>
+
+        <form id="uploadForm">
+            <select id="document_type" required>
+    <option value="">Select Document Type</option>
+    <option value="identity">Identity Document</option>
+    <option value="land_record">Land Record</option>
+    <option value="bank_passbook">Bank Passbook</option>
+    <option value="farmer_registration">Farmer Registration</option>
+</select>
+            <input type="text" id="upload_application_id"
+                   placeholder="Application ID" required>
+
+            <input type="text" id="document_type"
+                   placeholder="Document Type" required>
+
+            <input type="file" id="document_file"
+                   accept=".pdf,.jpg,.jpeg,.png" required>
+
+            <button type="submit">Upload Document</button>
+        </form>
+
+        <p id="uploadMessage"></p>
+    </section>
+
+    <section id="track">
+        <h2>Track Application Status</h2>
+
+        <form id="trackForm">
+            <input type="text" id="track_application_id"
+                   placeholder="Enter Application ID" required>
+
+            <button type="submit">Check Status</button>
+        </form>
+
+        <div id="statusMessage"></div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 SarkarSetu-AI | Digital Governance Platform</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>

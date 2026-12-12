@@ -1,5 +1,5 @@
 from pathlib import Path
-from ocr_service import extract_text
+from .ocr_service import extract_text
 
 # Find the sample documents folder
 BASE_DIR = Path(__file__).resolve().parent.parent

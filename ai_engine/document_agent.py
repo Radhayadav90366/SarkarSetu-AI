@@ -1,9 +1,12 @@
 
 from pathlib import Path
+member-2
 try:
     from .ocr_service import extract_text
 except ImportError:
     from ocr_service import extract_text
+from .ocr_service import extract_text
+main
 
 
 def extract_fields(text):
