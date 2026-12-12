@@ -1,6 +1,12 @@
 
 from pathlib import Path
+member-2
+try:
+    from .ocr_service import extract_text
+except ImportError:
+    from ocr_service import extract_text
 from .ocr_service import extract_text
+main
 
 
 def extract_fields(text):
@@ -37,10 +43,16 @@ def process_document(document_name, image_path):
 
     # Extract structured information
     extracted_fields = extract_fields(extracted_text)
-
+    if not extracted_fields:
+        return{
+            "document_name": document_name,
+            "status": "NEEDS_REVIEW",
+            "fields": {},
+            "raw_text": extracted_text
+        }
     return {
         "document_name": document_name,
-        "status": "PROCESSED" if extracted_fields else "NEEDS_REVIEW",
+        "status": "SUCCESS",
         "fields": extracted_fields,
         "raw_text": extracted_text
     }

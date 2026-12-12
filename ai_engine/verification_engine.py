@@ -1,5 +1,12 @@
 from pathlib import Path
+member-2
+try:
+    from .document_agent import process_document
+except ImportError:
+    from document_agent import process_document
+
 from typing import Any, Mapping
+main
 from difflib import SequenceMatcher
 import re
 
@@ -108,13 +115,15 @@ def verify_documents(
                 "message": f"{document_name} document is missing."
             })
 
+member-2
+        elif results[document_name]["status"] != "SUCCESS":      
         elif results[document_name]["status"] != "PROCESSED":
-
+main
             issues.append({
                 "type": "DOCUMENT_PROCESSING_ERROR",
                 "document": document_name,
                 "message": f"{document_name} needs manual inspection."
-            })
+                })
 
     # STEP 3: Extract fields
 

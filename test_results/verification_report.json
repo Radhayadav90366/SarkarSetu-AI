@@ -1,5 +1,6 @@
 {
     "project": "SarkarSetu AI",
+    "application_id": "DEMO-APP-001",
     "verification_report": {
         "project": "SarkarSetu AI",
         "overall_status": "REVIEW_REQUIRED",
