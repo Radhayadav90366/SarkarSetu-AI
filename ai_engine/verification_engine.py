@@ -54,14 +54,27 @@ def compare_names(reference, submitted):
     return "MISMATCH"
 
 
-def verify_documents():
+def verify_documents(document_paths=None):
+
+    if document_paths is None:
+        document_paths = {
+            name: DOCUMENT_FOLDER / filename
+            for name, filename in REQUIRED_DOCUMENTS.items()
+        }
+
     results = {}
     missing_documents = []
 
     # Step 1: Process all required documents
-    for document_name, filename in REQUIRED_DOCUMENTS.items():
+    for document_name in REQUIRED_DOCUMENTS:
 
-        image_path = DOCUMENT_FOLDER / filename
+        image_path = document_paths.get(document_name)
+
+        if not image_path:
+            missing_documents.append(document_name)
+            continue
+
+        image_path = Path(image_path)
 
         if not image_path.exists():
             missing_documents.append(document_name)
@@ -69,7 +82,6 @@ def verify_documents():
 
         result = process_document(document_name, image_path)
         results[document_name] = result
-
     issues = []
     checks = []
 
