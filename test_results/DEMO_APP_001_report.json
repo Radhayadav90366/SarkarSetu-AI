@@ -1,0 +1,51 @@
+{
+    "application_id": "DEMO_APP_001",
+    "verification_report": {
+        "project": "SarkarSetu AI",
+        "overall_status": "REVIEW_REQUIRED",
+        "documents_processed": 4,
+        "missing_documents": [],
+        "checks": [
+            {
+                "check": "name_comparison_land_record",
+                "result": "MATCH"
+            },
+            {
+                "check": "name_comparison_bank_passbook",
+                "result": "REVIEW"
+            },
+            {
+                "check": "name_comparison_farmer_registration",
+                "result": "MATCH"
+            },
+            {
+                "check": "village_comparison_land_record",
+                "result": "MATCH"
+            },
+            {
+                "check": "village_comparison_farmer_registration",
+                "result": "MATCH"
+            },
+            {
+                "check": "land_area_comparison",
+                "result": "MATCH"
+            }
+        ],
+        "issues": [
+            {
+                "type": "NAME_REVIEW",
+                "document": "bank_passbook",
+                "message": "Name in identity document is 'Ravi Kumar', while the name in bank_passbook is 'Ravi K'. Please review the abbreviation or spelling."
+            }
+        ],
+        "human_review_required": true
+    },
+    "citizen_explanation": {
+        "status": "REVIEW_REQUIRED",
+        "summary": "The submitted documents were processed, but some details need manual verification.",
+        "issues_to_review": [
+            "Name in identity document is 'Ravi Kumar', while the name in bank_passbook is 'Ravi K'. Please review the abbreviation or spelling."
+        ],
+        "next_step": "A government officer should review the flagged information before making a decision."
+    }
+}
