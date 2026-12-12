@@ -1,0 +1,11 @@
+Used Libraries:
+
+fastapi
+uvicorn
+pytesseract
+pillow
+pdf2image
+pypdf
+python-multipart
+python-dotenv
+pandas
