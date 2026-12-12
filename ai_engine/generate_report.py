@@ -11,6 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_FOLDER = BASE_DIR / "test_results"
 OUTPUT_FOLDER.mkdir(exist_ok=True)
 
+
 report = verify_documents()
 explanation = generate_explanation(report)
 
