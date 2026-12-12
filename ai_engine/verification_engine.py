@@ -98,12 +98,12 @@ def verify_documents(document_paths=None):
                 "message": f"{document_name} document is missing."
             })
 
-        elif results[document_name]["status"] != "PROCESSED":
+        elif results[document_name]["status"] != "SUCCESS":
             issues.append({
                 "type": "DOCUMENT_PROCESSING_ERROR",
                 "document": document_name,
                 "message": f"{document_name} needs manual inspection."
-            })
+                })
 
     # Step 3: Extract fields from individual documents
     identity = results.get("identity", {}).get("fields", {})
