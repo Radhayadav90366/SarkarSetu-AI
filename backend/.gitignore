@@ -1,0 +1,14 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Private credentials
+.env
+
+# Uploaded documents and personal data
+uploads/
+backend/uploads/
+
+# Backup files
+*.bak
