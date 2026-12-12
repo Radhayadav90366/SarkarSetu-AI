@@ -1,9 +1,9 @@
 
 import json
 from pathlib import Path
-from audit_log import record_audit_event
-from verification_engine import verify_documents
-from ai_explanation import generate_explanation
+from ai_engine.audit_log import record_audit_event
+from ai_engine.verification_engine import verify_documents
+from ai_engine.ai_explanation import generate_explanation
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
