@@ -5,6 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from pathlib import Path
 from uuid import uuid4
+from ai_engine.verification_engine import (
+    verify_documents,
+    REQUIRED_DOCUMENTS
+)
+
+from ai_engine.ai_explanation import generate_explanation
 
 app = FastAPI(
     title="SarkarSetu-AI",
@@ -219,6 +225,72 @@ def view_document(application_id: str, document_id: str):
         filename=document["original_filename"],
         content_disposition_type="inline"
     )
+# ---------------------------------------
+# AI DOCUMENT VERIFICATION
+# ---------------------------------------
+
+@app.post("/applications/{application_id}/verify")
+def verify_application(application_id: str):
+
+    # STEP 1: Check application
+    if application_id not in applications:
+        raise HTTPException(
+            status_code=404,
+            detail="Application not found"
+        )
+
+    application = applications[application_id]
+
+    # STEP 2: Collect uploaded documents
+    document_paths = {}
+
+    for document in application["documents"]:
+
+        document_type = document["document_type"]
+
+        if document_type not in REQUIRED_DOCUMENTS:
+            continue
+
+        file_path = UPLOAD_DIR / document["filename"]
+
+        if not file_path.is_file():
+            continue
+
+        # Current OCR engine supports images, not PDFs
+        if file_path.suffix.lower() == ".pdf":
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    "AI verification currently supports JPG, "
+                    "JPEG and PNG images. PDF OCR is not "
+                    "implemented yet."
+                )
+            )
+
+        # Use the latest uploaded document of each type
+        document_paths[document_type] = file_path
+
+    # STEP 3: Run AI verification
+    report = verify_documents(document_paths)
+
+    # STEP 4: Generate citizen-friendly explanation
+    explanation = generate_explanation(report)
+
+    # STEP 5: Save verification results
+    application["verification_report"] = report
+
+    application["citizen_explanation"] = explanation
+
+    application["verification_status"] = report["overall_status"]
+
+    # STEP 6: Return results
+    return {
+        "message": "AI document verification completed!",
+        "application_id": application_id,
+        "verification_report": report,
+        "citizen_explanation": explanation,
+        "officer_approval": application["officer_approval"]
+    }
 
 
 # -------------------------------

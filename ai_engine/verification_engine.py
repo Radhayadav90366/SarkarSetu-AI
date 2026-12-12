@@ -1,13 +1,13 @@
-
 from pathlib import Path
-from .document_agent import process_document
+from typing import Any, Mapping
 from difflib import SequenceMatcher
 import re
+
+from .document_agent import process_document
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DOCUMENT_FOLDER = BASE_DIR / "sample_documents"
-
 
 REQUIRED_DOCUMENTS = {
     "identity": "identity.png",
@@ -17,22 +17,26 @@ REQUIRED_DOCUMENTS = {
 }
 
 
-def clean_value(value):
-    """Convert text to a comparable format."""
-    return re.sub(r"[^a-z0-9]", "", value.lower())
+def clean_value(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(value).lower())
 
 
-def get_field(fields, possible_names):
-    """Find a field even if OCR labels vary."""
+def get_field(
+    fields: Mapping[str, Any],
+    possible_names: list[str]
+) -> str:
+
     for name in possible_names:
         value = fields.get(name)
-        if value:
-            return value.strip()
+
+        if value is not None and str(value).strip():
+            return str(value).strip()
+
     return ""
 
 
-def compare_names(reference, submitted):
-    """Compare two names without automatically rejecting abbreviations."""
+def compare_names(reference: str, submitted: str) -> str:
+
     first = clean_value(reference)
     second = clean_value(submitted)
 
@@ -42,11 +46,12 @@ def compare_names(reference, submitted):
     if first == second:
         return "MATCH"
 
-    # Example: Ravi Kumar and Ravi K
     if first.startswith(second) or second.startswith(first):
         return "REVIEW"
 
-    similarity = SequenceMatcher(None, first, second).ratio()
+    similarity = SequenceMatcher(
+        None, first, second
+    ).ratio()
 
     if similarity >= 0.80:
         return "REVIEW"
@@ -54,41 +59,49 @@ def compare_names(reference, submitted):
     return "MISMATCH"
 
 
-def verify_documents(document_paths=None):
-
-    if document_paths is None:
-        document_paths = {
-            name: DOCUMENT_FOLDER / filename
-            for name, filename in REQUIRED_DOCUMENTS.items()
-        }
+def verify_documents(
+    document_paths: Mapping[str, str | Path] | None = None
+) -> dict[str, Any]:
 
     results = {}
     missing_documents = []
 
-    # Step 1: Process all required documents
-    for document_name in REQUIRED_DOCUMENTS:
+    # STEP 1: Process documents
 
-        image_path = document_paths.get(document_name)
+    for document_name, filename in REQUIRED_DOCUMENTS.items():
 
-        if not image_path:
+        if document_paths is None:
+            image_path = DOCUMENT_FOLDER / filename
+
+        else:
+            uploaded_path = document_paths.get(document_name)
+
+            if not uploaded_path:
+                missing_documents.append(document_name)
+                continue
+
+            image_path = Path(uploaded_path)
+
+        if not image_path.is_file():
             missing_documents.append(document_name)
             continue
 
-        image_path = Path(image_path)
+        result = process_document(
+            document_name,
+            image_path
+        )
 
-        if not image_path.exists():
-            missing_documents.append(document_name)
-            continue
-
-        result = process_document(document_name, image_path)
         results[document_name] = result
+
     issues = []
     checks = []
 
-    # Step 2: Check document completeness
+    # STEP 2: Check completeness
+
     for document_name in REQUIRED_DOCUMENTS:
 
         if document_name in missing_documents:
+
             issues.append({
                 "type": "MISSING_DOCUMENT",
                 "document": document_name,
@@ -96,21 +109,25 @@ def verify_documents(document_paths=None):
             })
 
         elif results[document_name]["status"] != "PROCESSED":
+
             issues.append({
                 "type": "DOCUMENT_PROCESSING_ERROR",
                 "document": document_name,
                 "message": f"{document_name} needs manual inspection."
             })
 
-    # Step 3: Extract fields from individual documents
+    # STEP 3: Extract fields
+
     identity = results.get("identity", {}).get("fields", {})
     land = results.get("land_record", {}).get("fields", {})
     bank = results.get("bank_passbook", {}).get("fields", {})
+
     registration = results.get(
         "farmer_registration", {}
     ).get("fields", {})
 
-    # Step 4: Get farmer names
+    # STEP 4: Extract names
+
     identity_name = get_field(
         identity, ["farmer_name", "name"]
     )
@@ -127,7 +144,8 @@ def verify_documents(document_paths=None):
         registration, ["farmer_name", "name"]
     )
 
-    # Step 5: Compare names across documents
+    # STEP 5: Compare names
+
     name_documents = {
         "land_record": land_name,
         "bank_passbook": bank_name,
@@ -137,14 +155,17 @@ def verify_documents(document_paths=None):
     for document_name, submitted_name in name_documents.items():
 
         if not identity_name or not submitted_name:
+
             checks.append({
                 "check": f"name_comparison_{document_name}",
                 "result": "NOT_AVAILABLE"
             })
+
             continue
 
         comparison = compare_names(
-            identity_name, submitted_name
+            identity_name,
+            submitted_name
         )
 
         checks.append({
@@ -152,47 +173,49 @@ def verify_documents(document_paths=None):
             "result": comparison
         })
 
-        if comparison == "REVIEW":
+        if comparison in ["REVIEW", "MISMATCH"]:
+
             issues.append({
-                "type": "NAME_REVIEW",
+                "type": f"NAME_{comparison}",
                 "document": document_name,
                 "message": (
-                    f"Name in identity document is "
-                    f"'{identity_name}', while the name in "
-                    f"{document_name} is '{submitted_name}'. "
-                    "Please review the abbreviation or spelling."
+                    f"Identity document name is '{identity_name}', "
+                    f"but {document_name} contains "
+                    f"'{submitted_name}'. Please review."
                 )
             })
 
-        elif comparison == "MISMATCH":
-            issues.append({
-                "type": "NAME_MISMATCH",
-                "document": document_name,
-                "message": (
-                    f"Name mismatch: identity document has "
-                    f"'{identity_name}', but {document_name} "
-                    f"has '{submitted_name}'."
-                )
-            })
+    # STEP 6: Compare village
 
-    # Step 6: Compare village details
     identity_village = get_field(identity, ["village"])
     land_village = get_field(land, ["village"])
-    registration_village = get_field(
-        registration, ["village"]
-    )
+    registration_village = get_field(registration, ["village"])
 
-    for document_name, submitted_village in [
-        ("land_record", land_village),
-        ("farmer_registration", registration_village)
-    ]:
+    village_documents = {
+        "land_record": land_village,
+        "farmer_registration": registration_village
+    }
+
+    for document_name, submitted_village in village_documents.items():
 
         if not identity_village or not submitted_village:
+
+            checks.append({
+                "check": f"village_comparison_{document_name}",
+                "result": "NOT_AVAILABLE"
+            })
+
             continue
 
         if clean_value(identity_village) != clean_value(
             submitted_village
         ):
+
+            checks.append({
+                "check": f"village_comparison_{document_name}",
+                "result": "MISMATCH"
+            })
+
             issues.append({
                 "type": "VILLAGE_MISMATCH",
                 "document": document_name,
@@ -201,22 +224,28 @@ def verify_documents(document_paths=None):
                     f"and {document_name}."
                 )
             })
+
         else:
+
             checks.append({
                 "check": f"village_comparison_{document_name}",
                 "result": "MATCH"
             })
 
-    # Step 7: Compare land area
+    # STEP 7: Compare land area
+
     land_area = get_field(land, ["land_area"])
-    registration_area = get_field(
-        registration, ["land_area"]
-    )
+    registration_area = get_field(registration, ["land_area"])
 
     if land_area and registration_area:
-        if clean_value(land_area) != clean_value(
-            registration_area
-        ):
+
+        if clean_value(land_area) != clean_value(registration_area):
+
+            checks.append({
+                "check": "land_area_comparison",
+                "result": "MISMATCH"
+            })
+
             issues.append({
                 "type": "LAND_AREA_MISMATCH",
                 "document": "farmer_registration",
@@ -226,26 +255,25 @@ def verify_documents(document_paths=None):
                     f"'{registration_area}'."
                 )
             })
+
         else:
+
             checks.append({
                 "check": "land_area_comparison",
                 "result": "MATCH"
             })
 
-    # Step 8: Determine overall status
+    else:
+
+        checks.append({
+            "check": "land_area_comparison",
+            "result": "NOT_AVAILABLE"
+        })
+
+    # STEP 8: Overall status
+
     if missing_documents:
         overall_status = "INCOMPLETE"
-
-    elif any(
-        item["type"] in [
-            "NAME_MISMATCH",
-            "VILLAGE_MISMATCH",
-            "LAND_AREA_MISMATCH",
-            "DOCUMENT_PROCESSING_ERROR"
-        ]
-        for item in issues
-    ):
-        overall_status = "REVIEW_REQUIRED"
 
     elif issues:
         overall_status = "REVIEW_REQUIRED"
@@ -253,7 +281,8 @@ def verify_documents(document_paths=None):
     else:
         overall_status = "CONSISTENCY_CHECK_PASSED"
 
-    # Step 9: Generate final report
+    # STEP 9: Final report
+
     report = {
         "project": "SarkarSetu AI",
         "overall_status": overall_status,
@@ -261,12 +290,15 @@ def verify_documents(document_paths=None):
         "missing_documents": missing_documents,
         "checks": checks,
         "issues": issues,
-        "human_review_required": overall_status !=
-            "CONSISTENCY_CHECK_PASSED"
+        "human_review_required": (
+            overall_status != "CONSISTENCY_CHECK_PASSED"
+        )
     }
 
     return report
 
+
+# TESTING
 
 if __name__ == "__main__":
 
@@ -275,12 +307,7 @@ if __name__ == "__main__":
     print("\n========== SARKARSETU AI REPORT ==========")
 
     print("Overall Status:", report["overall_status"])
-
-    print(
-        "Documents Processed:",
-        report["documents_processed"]
-    )
-
+    print("Documents Processed:", report["documents_processed"])
     print("Missing Documents:", report["missing_documents"])
 
     print("\nCHECK RESULTS:")
@@ -293,9 +320,7 @@ if __name__ == "__main__":
     for issue in report["issues"]:
         print(issue)
 
-    print(
-        "\nHuman Review Required:",
-        report["human_review_required"]
-    )
+    print("\nHuman Review Required:",
+          report["human_review_required"])
 
-    print("\n==========================================")
+    print("==========================================")

@@ -88,6 +88,13 @@
         <h2>Upload Documents</h2>
 
         <form id="uploadForm">
+            <select id="document_type" required>
+    <option value="">Select Document Type</option>
+    <option value="identity">Identity Document</option>
+    <option value="land_record">Land Record</option>
+    <option value="bank_passbook">Bank Passbook</option>
+    <option value="farmer_registration">Farmer Registration</option>
+</select>
             <input type="text" id="upload_application_id"
                    placeholder="Application ID" required>
 
