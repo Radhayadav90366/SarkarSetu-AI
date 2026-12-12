@@ -42,7 +42,7 @@ def generate_explanation(report):
 
 if __name__ == "__main__":
 
-    from verification_engine import verify_documents
+    from .verification_engine import verify_documents
 
     report = verify_documents()
     explanation = generate_explanation(report)

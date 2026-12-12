@@ -1,5 +1,5 @@
 from pathlib import Path
-from document_agent import process_document
+from .document_agent import process_document
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

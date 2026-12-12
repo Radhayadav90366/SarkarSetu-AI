@@ -1,6 +1,6 @@
 
 from pathlib import Path
-from ocr_service import extract_text
+from .ocr_service import extract_text
 
 
 def extract_fields(text):
