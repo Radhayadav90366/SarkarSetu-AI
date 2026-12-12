@@ -1,5 +1,6 @@
 {
     "project": "SarkarSetu AI",
+    "application_id": "DEMO-APP-001",
     "verification_report": {
         "project": "SarkarSetu AI",
         "overall_status": "REVIEW_REQUIRED",
@@ -33,6 +34,26 @@
         ],
         "issues": [
             {
+                "type": "DOCUMENT_PROCESSING_ERROR",
+                "document": "identity",
+                "message": "identity needs manual inspection."
+            },
+            {
+                "type": "DOCUMENT_PROCESSING_ERROR",
+                "document": "land_record",
+                "message": "land_record needs manual inspection."
+            },
+            {
+                "type": "DOCUMENT_PROCESSING_ERROR",
+                "document": "bank_passbook",
+                "message": "bank_passbook needs manual inspection."
+            },
+            {
+                "type": "DOCUMENT_PROCESSING_ERROR",
+                "document": "farmer_registration",
+                "message": "farmer_registration needs manual inspection."
+            },
+            {
                 "type": "NAME_REVIEW",
                 "document": "bank_passbook",
                 "message": "Name in identity document is 'Ravi Kumar', while the name in bank_passbook is 'Ravi K'. Please review the abbreviation or spelling."
@@ -46,6 +67,10 @@
             "status": "REVIEW_REQUIRED",
             "summary": "Document checks are complete, but some information requires manual review.",
             "issues_to_review": [
+                "identity needs manual inspection.",
+                "land_record needs manual inspection.",
+                "bank_passbook needs manual inspection.",
+                "farmer_registration needs manual inspection.",
                 "Name in identity document is 'Ravi Kumar', while the name in bank_passbook is 'Ravi K'. Please review the abbreviation or spelling."
             ],
             "next_step": "A government officer should review the flagged information before making a decision."
@@ -55,6 +80,10 @@
             "status": "REVIEW_REQUIRED",
             "summary": "दस्तावेज़ों की जाँच पूरी हो गई है, लेकिन कुछ जानकारी की मैन्युअल जाँच आवश्यक है।",
             "issues_to_review": [
+                "identity दस्तावेज़ की मैन्युअल जाँच आवश्यक है।",
+                "land_record दस्तावेज़ की मैन्युअल जाँच आवश्यक है।",
+                "bank_passbook दस्तावेज़ की मैन्युअल जाँच आवश्यक है।",
+                "farmer_registration दस्तावेज़ की मैन्युअल जाँच आवश्यक है।",
                 "bank_passbook में नाम की वर्तनी या संक्षिप्त रूप की जाँच आवश्यक है।"
             ],
             "next_step": "अंतिम निर्णय से पहले संबंधित अधिकारी को चिह्नित जानकारी की जाँच करनी चाहिए।"
