@@ -5,6 +5,8 @@ __pycache__/
 
 # Private credentials
 .env
+backend/test_db.py
+backend/database.py
 
 # Uploaded documents and personal data
 uploads/
@@ -12,3 +14,5 @@ backend/uploads/
 
 # Backup files
 *.bak
+backend/app.backup.py
+backend/app_backup.py
