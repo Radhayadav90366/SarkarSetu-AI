@@ -223,3 +223,6 @@ __marimo__/
 # Streamlit
 __pycache__/
 *.pyc
+
+venv/
+.streamlit/secrets.toml
